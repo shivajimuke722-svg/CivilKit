@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CivilKit • Diploma practice</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#163143;font:16px/1.55 system-ui,sans-serif}main{margin:auto;max-width:980px;padding:20px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:6px}header{margin-bottom:22px;font-size:22px;letter-spacing:-1px}header b:before{content:'◩';color:#008476;margin-right:8px}small,label,footer{font-size:14px;color:#466072;letter-spacing:0}button,input,select{font:inherit;border:1px solid #cddadd;border-radius:10px;padding:10px;background:white;color:inherit;min-width:0}button,select{cursor:pointer}button:hover{border-color:#077e71}nav button{flex:1;font-weight:600}button[aria-pressed=true]{background:#10344a;color:white;border-color:#10344a}section{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}article{background:white;border:1px solid #dce5e7;border-radius:17px;padding:22px;min-width:0}h1,h2,p{margin:0 0 12px}h1{font-size:23px;letter-spacing:-.6px}h2{font-size:18px}select,input{width:100%;margin-top:4px}#fields,.metrics{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}label{display:block;font-weight:600}input{color:#102e40;font-weight:500}#answer{background:#10344a;color:#fff;border-radius:14px;padding:18px;overflow-wrap:anywhere}#answer small{color:#c8e2ec}strong{display:block;color:#83efce;font-size:23px}#steps{overflow-wrap:anywhere}#steps b{display:block;color:#00796b;font-size:14px;margin-top:16px}#hint{background:#e4f6ef;color:#145c52;padding:14px;border-radius:12px;margin-top:17px}svg{display:block;width:100%;background:#f3f7fa;border-radius:10px;margin-top:14px}.row button{padding:7px 12px;color:#00695d}footer{padding-bottom:20px}#add{width:100%;color:#00695d}fieldset{grid-column:1/-1;border:1px solid #dce5e7;min-width:0;border-radius:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}legend{font-weight:bold}button:focus,input:focus,select:focus{outline:3px solid #31beac}
+@media(max-width:720px){main{padding:12px}section{grid-template-columns:1fr;gap:12px;margin:12px 0}article{padding:15px}nav button{font-size:14px;padding:11px 3px}header{margin:4px 0 14px}header small{font-size:12px}h1{font-size:20px}strong{font-size:20px}#fields{gap:10px}}
+</style>
+<main><header><b>CivilKit</b><small>Diploma Civil Engineering</small></header>
+<nav aria-label="Calculators"></nav><section><article><h1 id="title"></h1><div id="choice"></div><div id="diagram"></div><div id="fields"></div><div id="extra"></div><div class="row"><small>Updates as you type</small><button id="reset">Reset example</button></div><div id="hint" lang="mr"></div></article>
+<article><div id="answer" aria-live="polite"></div><div id="steps"></div></article></section>
+<footer>Study examples only • सरावासाठी. प्रत्यक्ष बांधकामासाठी अभियंत्याने तपासलेले डिझाइन व मापे वापरा. Independent project, not an official MSBTE resource.</footer></main>
+<script>
+const $=id=>document.getElementById(id), names=['Beam','Concrete','BBS','Formulas'],titles=['Slope & deflection','Concrete materials','Bar bending schedule','Formula practice'];
+let mode=0,k=0,labels=[];
+const fmt=x=>x===0?'0':(Math.abs(x)<.0001||Math.abs(x)>=1e9)?x.toExponential(5):String(+x.toPrecision(7));
+const options=[['Cantilever · end point load','Cantilever · full UDL','Simply supported · centre load','Simply supported · full UDL'],[],[],['Discharge · Q','Water pressure · p','Dry density · ρd','Earthwork · average end area','Rectangle · moment of inertia','Pipe friction · Darcy–Weisbach']];
+document.querySelector('nav').innerHTML=names.map((s,i)=>'<button onclick="openMode('+i+')">'+s+'</button>').join('');
+function openMode(i){mode=i;k=0;document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));$('title').textContent=titles[i];$('choice').innerHTML=options[i].length?'<select aria-label="Problem type" onchange="k=this.selectedIndex;build()">'+options[i].map(t=>'<option>'+t+'</option>').join('')+'</select>':'';build()}
+function field([l,v]){return '<label>'+l+'<input type="number" inputmode="decimal" step="any" value="'+v+'"></label>'}
+function bar(){let n=$('fields').children.length+1;$('fields').insertAdjacentHTML('beforeend','<fieldset><legend>Bar '+n+'</legend>'+[['Diameter (mm)',12],['Count',6],['Cut length each (m)',3]].map(field).join('')+(n>1?'<button onclick="this.parentNode.remove();renumber()">Remove</button>':'')+'</fieldset>');calculate()}
+function renumber(){document.querySelectorAll('legend').forEach((e,i)=>e.textContent='Bar '+(i+1));calculate()}
+function beam(){
+let ss=k>1,u=k%2,arrows='';
+for(let i=0;i<(u?9:1);i++){let x=u?30+35*i:ss?170:310;arrows+='<path d="M'+x+' 26v30m-5 -6l5 6 5 -6"/>'}
+return '<svg viewBox="0 0 340 124" role="img" aria-label="'+options[0][k]+'"><g fill="none" stroke="#15384c" stroke-width="2"><path stroke-width="6" d="M30 60H310"/>'+(ss?'<path d="M30 63l-10 14h20z M310 63l-10 14h20z M298 82h24"/>':'<path stroke-width="6" d="M27 34v55"/>')+'<path stroke="#008777" stroke-dasharray="5 4" d="'+(ss?'M30 63Q170 121 310 63':'M30 63C140 63 211 80 310 97')+'"/><g stroke="#c35520">'+arrows+(u?'<path d="M30 26H310"/>':'')+'</g></g><g text-anchor="middle" font-size="14" fill="#15384c"><text x="'+(ss||u?170:310)+'" y="19">'+(u?'w':'P')+'</text><text x="170" y="115">Span L</text></g></svg>'}
+const practice=[
+[['Area A (m²)',2],['Velocity v (m/s)',3]],
+[['Water depth h (m)',5],['Density ρ (kg/m³)',1000]],
+[['Bulk density (kg/m³)',1980],['Water content (%)',10]],
+[['Area A₁ (m²)',12],['Area A₂ (m²)',18],['Distance L (m)',20]],
+[['Width b (mm)',200],['Depth d (mm)',300]],
+[['Darcy fᴅ',0.02],['Length L (m)',100],['Diameter D (m)',0.2],['Velocity v (m/s)',2]]];
+function build(){
+labels=mode===0?[['Span L (m)',2],k%2?['UDL w (kN/m)',5]:['Load P (kN)',10],['E (N/mm²)',200000],['I (mm⁴)',80000000]]:mode===1?[['Wet volume (m³)',1],['Dry factor',1.54],['Cement parts',1],['Sand parts',2],['Aggregate parts',4],['Bag mass (kg)',50],['Cement bulk density (kg/m³)',1440]]:mode===2?[]:practice[k];
+$('diagram').innerHTML=mode===0?beam():'';
+$('fields').innerHTML=labels.map(field).join('');
+$('extra').innerHTML=mode===2?'<button id="add" onclick="bar()">+ Add bar group</button>':'';
+$('hint').textContent=['θ (थीटा) म्हणजे उतार. δ (डेल्टा) म्हणजे बीमचे उभे विस्थापन. हिरवी रेषा वाकलेला आकार दाखवते. चित्र प्रमाणात नाही. E = प्रत्यास्थता गुणांक, I = क्षेत्रफळाचे जडत्वाघूर्ण.','घनफळानुसार मिश्रणाचे प्रमाण भरा. १.५४ आणि १४४० ही अंदाजासाठी घेतलेली उदाहरणे आहेत. प्रत्यक्ष प्रमाण बदलू शकते.','एकाच व्यासाच्या व लांबीच्या सळ्या एका गटात भरा. वाकणे, हुक आणि लॅप यांचा विचार करून काढलेली अंतिम कटिंग लांबी वापरा.',['क्षेत्रफळ × सरासरी वेग = प्रवाहदर.','स्थिर पाण्याच्या पृष्ठभागापासून खोली मोजा.','पाण्याची टक्केवारी १० असल्यास १० भरा.','दोन्ही टोकांच्या क्षेत्रफळांची सरासरी घ्या.','मध्यातून जाणाऱ्या आडव्या अक्षासाठी खोलीचा घन घ्या.','इथे Darcy घर्षण गुणांक वापरा. पुस्तकात 4f असल्यास fᴅ = 4 × f भरा.'][k]][mode];if(mode===2)bar();else calculate()}
+function calculate(){
+const v=Array.from(document.querySelectorAll('input'),e=>e.valueAsNumber),[a,b,c,d,e,f,g]=v;
+function error(t){$('answer').textContent=t;$('steps').textContent=''}
+if(v.some((x,i)=>!Number.isFinite(x)||x>1e15||x<0||(x===0&&!(mode===3&&k===2&&i===1))))return error('Enter positive values up to 10¹⁵. Water content can be zero.');
+let given=labels.map(([l],i)=>l+' = '+v[i]).join(' · '),formula,sub,calc,results;
+if(mode===0){
+const L=a*1000,q=k%2?b:b*1000,h=k%2?3:2,r=[2,6,16,24][k],s=[3,8,48,384][k],m=k===3?5:1;
+const t=q*L**h/(r*c*d),y=m*q*L**(h+1)/(s*c*d);
+formula='θ = '+(k%2?'wL³':'PL²')+' / ('+r+'EI)<br>δ = '+['PL³','wL⁴','PL³','5wL⁴'][k]+' / ('+s+'EI)';
+sub='L = '+L+' mm, '+(k%2?'w = '+q+' N/mm':'P = '+q+' N')+'<br>θ = '+q+' × '+L+'^'+h+' / ('+r+' × '+c+' × '+d+')<br>δ = '+m+' × '+q+' × '+L+'^'+(h+1)+' / ('+s+' × '+c+' × '+d+')';
+calc='EI = '+fmt(c*d)+' N·mm². Magnitudes for constant EI and small elastic deflections.'+(y/L>0.05?' Large deflection — check the assumptions.':'');
+results=[[k<2?'θ · free end':'θ · either support',t,'rad'],[k<2?'δ · free end':'δ · midspan',y,'mm']]}
+if(mode===1){
+let part=a*b/(c+d+e),kg=part*c*g;
+formula='Dry volume = wet volume × factor<br>One part = dry volume / sum of parts<br>Cement mass = cement volume × bulk density';
+sub=a+' × '+b+' / ('+c+' + '+d+' + '+e+') = '+fmt(part)+' m³ per part';
+calc='Cement = '+fmt(part)+' × '+c+' × '+g+' = '+fmt(kg)+' kg<br>Bags = '+fmt(kg)+' / '+f+'<br>Sand = '+fmt(part)+' × '+d+' m³<br>Aggregate = '+fmt(part)+' × '+e+' m³. Approximate volumes, no waste allowance.';
+results=[['Cement',kg,'kg'],['Bags (equivalent)',kg/f,'bags'],['Sand',part*d,'m³'],['Aggregate',part*e,'m³']]}
+if(mode===2){
+let length=0,mass=0;given=sub=calc='';formula='Length = count × cut length<br>Unit mass = π × (diameter in m)² × 7850 / 4<br>Mass = length × unit mass';
+for(let i=0;i<v.length;i+=3){let [dia,n,l]=v.slice(i),u=Math.PI*(dia/1000)**2*7850/4,j=i/3+1;if(!Number.isSafeInteger(n))return error('Bar count must be a whole number.');
+given+='Bar '+j+' · '+dia+' mm, '+n+' bars of '+l+' m<br>';sub+='Bar '+j+' · '+n+' × '+l+' × '+fmt(u)+' kg/m<br>';calc+='Bar '+j+' · '+fmt(n*l)+' m → '+fmt(n*l*u)+' kg<br>';length+=n*l;mass+=n*l*u}
+results=[['Total length',length,'m'],['Steel mass',mass,'kg']]}
+if(mode===3){
+const op=['Q = A × v','p = ρgh / 1000 (kPa)','ρd = ρ / (1 + w/100)','V = (A₁ + A₂)L / 2','I = bd³ / 12','hƒ = fᴅ (L/D) v² / (2g)'];
+formula=op[k];sub=[a+' × '+b,b+' × 9.81 × '+a+' / 1000',a+' / (1 + '+b+'/100)','('+a+' + '+b+') × '+c+' / 2',a+' × '+b+'³ / 12',a+' × ('+b+'/'+c+') × '+d+'² / (2 × 9.81)'][k];
+calc=['Use mean velocity across the area.','Gauge pressure in Pa divided by 1000 gives kPa.','Water content as a fraction = '+fmt(b/100),'Mean area = '+fmt((a+b)/2)+' m²','Depth cubed = '+fmt(b**3)+' mm³','Velocity head = '+fmt(d*d/19.62)+' m'][k];
+results=[['Discharge',a*b,'m³/s'],['Gauge pressure',a*b*9.81/1000,'kPa'],['Dry density',a/(1+b/100),'kg/m³'],['Volume',(a+b)*c/2,'m³'],['Moment of inertia',a*b**3/12,'mm⁴'],['Head loss',a*b*d*d/(c*19.62),'m']].slice(k,k+1)}
+if(results.some(r=>!Number.isFinite(r[1])||r[1]<=0))return error('Check the input range.');
+$('answer').innerHTML='<small>FINAL ANSWER</small><div class="metrics">'+results.map(([l,x,u])=>'<div>'+l+'<strong>'+fmt(x)+' '+u+'</strong></div>').join('')+'</div>';
+$('steps').innerHTML=[given,formula,sub,calc,results.map(([l,x,u])=>l+' = '+fmt(x)+' '+u).join('<br>')].map((t,i)=>'<b>0'+(i+1)+' / '+['Given','Formula','Substitution','Calculation','Final answer'][i]+'</b>'+t).join('')}
+$('fields').oninput=calculate;$('reset').onclick=build;openMode(0)
+</script></html>
